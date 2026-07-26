@@ -1,0 +1,62 @@
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials/
+credentials.json
+token.json
+client_secret*.json
+
+# Sessions / auth
+*.session
+*.session-journal
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+*.egg
+.pytest_cache/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.next/
+dist/
+build/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Databases / dumps
+*.sqlite
+*.sqlite3
+*.db
+data/*.json
+data/*.csv
+outputs/
+dossiers/
+downloads/
+
+# Project specific
+*.html
+autoscout_next.json
