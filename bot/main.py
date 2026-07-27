@@ -17,7 +17,7 @@ class MonitorBot(commands.Bot):
     async def setup_hook(self):
         init_db()
         await self.add_cog(FiltersCog(self))
-        # Sincronizamos los slash commands para este guild especifico o global
+        # Sync slash commands for this specific guild (or globally)
         guild = discord.Object(id=int(os.getenv("GUILD_ID", 0)))
         self.tree.copy_global_to(guild=guild)
         await self.tree.sync(guild=guild)
@@ -36,7 +36,7 @@ class MonitorBot(commands.Bot):
         await self.wait_until_ready()
 
 if __name__ == "__main__":
-    if DISCORD_TOKEN == "tu_token_aqui":
+    if DISCORD_TOKEN == "your_token_here":
         print("Please configure DISCORD_TOKEN in .env")
     else:
         bot = MonitorBot()

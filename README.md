@@ -1,6 +1,6 @@
 # autoscout24-discord-bot
 
-Discord bot que monitorea AutoScout24 y mobile.de para listings de coches/motos.
+Discord bot that monitors AutoScout24 and mobile.de for car/motorbike listings.
 
 ## Setup
 

@@ -12,8 +12,8 @@ async def dispatcher(bot, db_filter_id: int, db_filter_name: str,
                      db_filter_channel_id: str, scraper_cls, scraper_kwargs: dict,
                      raw_url: str | None, raw_url_mobilede: str | None):
     """
-    Cada dispatcher crea su propia sesión de DB y su propia instancia de scraper.
-    Recibe datos primitivos del filtro (no el ORM object) para evitar detached state.
+    Each dispatcher creates its own DB session and its own scraper instance.
+    Receives primitive filter data (not the ORM object) to avoid detached state.
     """
     db = SessionLocal()
     scraper = scraper_cls(**scraper_kwargs)
@@ -32,7 +32,7 @@ async def dispatcher(bot, db_filter_id: int, db_filter_name: str,
         if not cars:
             return
 
-        # Comprobar si es la primera vez que corre este filtro PARA ESTA PLATAFORMA
+        # Check whether this is the first run of this filter FOR THIS PLATFORM
         platform_of_these_cars = cars[0]['platform']
         is_first_run = db.query(CarSeen).filter(
             CarSeen.filter_id == db_filter_id,
@@ -44,17 +44,17 @@ async def dispatcher(bot, db_filter_id: int, db_filter_name: str,
             seen = is_car_seen(db, car['platform'], car['id'], db_filter_id)
             if not seen:
                 if is_first_run:
-                    # En primer run, solo notificamos el primero pero NO marcamos
-                    # los demás como vistos — así no se pierden anuncios
+                    # On the first run we only notify the first one and DO NOT mark
+                    # the rest as seen — that way no listings get lost
                     if len(new_cars_to_notify) == 0:
                         mark_car_seen(db, car['platform'], car['id'], db_filter_id)
                         new_cars_to_notify.append(car)
-                    # Los demás se dejan sin marcar: se notificarán en el próximo ciclo
+                    # The rest stay unmarked: they'll be notified on the next cycle
                 else:
                     mark_car_seen(db, car['platform'], car['id'], db_filter_id)
                     new_cars_to_notify.append(car)
 
-        # Enviar notificaciones a Discord
+        # Send notifications to Discord
         for idx, car in enumerate(new_cars_to_notify):
             logger.info(f"New car found: {car['title']} for filter {db_filter_id}")
             channel = bot.get_channel(int(db_filter_channel_id))
@@ -63,7 +63,7 @@ async def dispatcher(bot, db_filter_id: int, db_filter_name: str,
                     channel = await bot.fetch_channel(int(db_filter_channel_id))
                 except Exception as e:
                     logger.error(f"Cannot fetch channel {db_filter_channel_id}: {e}")
-                    break  # No tiene sentido seguir si no encontramos el canal
+                    break  # No point in continuing if the channel can't be found
 
             if not channel:
                 logger.error(f"Channel {db_filter_channel_id} not found, skipping notifications")
@@ -74,21 +74,21 @@ async def dispatcher(bot, db_filter_id: int, db_filter_name: str,
                 url=car['url'],
                 color=0x00ff00 if car['platform'] == "autoscout" else 0xff9900
             )
-            embed.add_field(name="💰 Precio", value=car['price'], inline=True)
+            embed.add_field(name="💰 Price", value=car['price'], inline=True)
             embed.add_field(name="🏎 Km", value=car['km'], inline=True)
-            embed.add_field(name="📅 Año", value=car['year'], inline=True)
+            embed.add_field(name="📅 Year", value=car['year'], inline=True)
 
             if is_first_run:
-                embed.set_footer(text="🟢 Modo Test | Vehículo de muestra configurado correctamente")
-                await channel.send("¡Filtro activo! Aquí tienes el vehículo más reciente de tu búsqueda:", embed=embed)
+                embed.set_footer(text="🟢 Test mode | Sample vehicle — filter set up correctly")
+                await channel.send("Filter is live! Here's the most recent vehicle for your search:", embed=embed)
             else:
-                embed.set_footer(text=f"Fuente: {car['platform'].capitalize()} | Filtro: {db_filter_name}")
+                embed.set_footer(text=f"Source: {car['platform'].capitalize()} | Filter: {db_filter_name}")
                 if car.get('image'):
                     embed.set_image(url=car['image'])
-                await channel.send("¡Nuevo vehículo detectado!", embed=embed)
+                await channel.send("New vehicle detected!", embed=embed)
 
     except Exception as e:
-        logger.error(f"Error procesando el filtro {db_filter_id}: {e}", exc_info=True)
+        logger.error(f"Error processing filter {db_filter_id}: {e}", exc_info=True)
     finally:
         await scraper.close()
         db.close()
@@ -112,7 +112,7 @@ async def monitor_loop(bot):
             as_url = f.raw_url
             md_url = f.raw_url_mobilede
 
-            # Snapshot de datos primitivos para evitar detached ORM objects
+            # Snapshot primitive data to avoid detached ORM objects
             f_id = f.id
             f_name = f.name
             f_channel = f.channel_id
@@ -130,7 +130,7 @@ async def monitor_loop(bot):
                     raw_url=None, raw_url_mobilede=md_url
                 ))
 
-            # Filtros legacy sin ninguna URL → skip con warning
+            # Legacy filters without any URL → skip with a warning
             if not as_url and not md_url:
                 logger.warning(
                     f"Filter {f_id} ({f_name}) has no URLs configured, skipping."

@@ -28,7 +28,7 @@ class BaseScraper(ABC):
     @abstractmethod
     async def fetch_cars(self, filter_model) -> List[Dict]:
         """
-        Debe devolver una lista de diccionarios con formato:
+        Must return a list of dictionaries with the format:
         {
             "id": "12345",
             "title": "Audi A4",
@@ -37,7 +37,7 @@ class BaseScraper(ABC):
             "year": "2020",
             "location": "Madrid",
             "url": "https://...",
-            "platform": "autoscout24",  # o "mobilede"
+            "platform": "autoscout24",  # or "mobilede"
             "image": "https://..."
         }
         """

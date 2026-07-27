@@ -78,16 +78,16 @@ class AutoScoutScraper(BaseScraper):
                 variant = vehicle.get('modelVersionInput') or vehicle.get('variant') or ''
                 title = f"{make} {model_name} {variant}".strip()
                 if not title:
-                    title = "AutoScout24 Vehículo"
+                    title = "AutoScout24 Vehicle"
 
                 # Price
                 price_obj = item.get('price', {})
-                price = price_obj.get('priceFormatted', 'No disp.')
+                price = price_obj.get('priceFormatted', 'N/A')
 
                 # km and year from vehicleDetails array
                 details = item.get('vehicleDetails', [])
-                km = "No disp."
-                year = "No disp."
+                km = "N/A"
+                year = "N/A"
                 if isinstance(details, list):
                     for d in details:
                         label = d.get('ariaLabel', '')

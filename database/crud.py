@@ -42,7 +42,7 @@ def delete_filter(db: Session, filter_id: int, user_id: str):
     ).first()
     if db_filter:
         channel_id = db_filter.channel_id
-        # Limpiar cars_seen asociados para no dejar datos huérfanos
+        # Clean up associated cars_seen rows to avoid orphaned data
         deleted_count = db.query(CarSeen).filter(
             CarSeen.filter_id == filter_id
         ).delete()

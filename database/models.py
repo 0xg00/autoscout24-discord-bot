@@ -10,7 +10,7 @@ class Filter(Base):
     channel_id = Column(String, index=True)
     name = Column(String)
 
-    # Parametros basicos
+    # Basic parameters
     brand = Column(String, nullable=True)
     model = Column(String, nullable=True)
     price_min = Column(Integer, nullable=True)
@@ -19,7 +19,7 @@ class Filter(Base):
     year_max = Column(Integer, nullable=True)
     km_max = Column(Integer, nullable=True)
 
-    # Puede ser una raw URL en lugar de parametros
+    # Can be a raw URL instead of individual parameters
     raw_url = Column(String, nullable=True)           # AutoScout24
     raw_url_mobilede = Column(String, nullable=True)  # Mobile.de
 
@@ -33,7 +33,7 @@ class CarSeen(Base):
         UniqueConstraint('platform', 'car_id', 'filter_id', name='uix_car_platform_filter'),
     )
     id = Column(Integer, primary_key=True, index=True)
-    platform = Column(String, index=True)  # "autoscout" o "mobilede"
+    platform = Column(String, index=True)  # "autoscout" or "mobilede"
     car_id = Column(String, index=True)
     filter_id = Column(Integer, index=True)
     seen_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))

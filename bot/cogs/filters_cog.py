@@ -19,7 +19,7 @@ class FiltersCog(commands.Cog):
                                      url_mobilede: Optional[str] = None):
         if not url_autoscout and not url_mobilede:
             await interaction.response.send_message(
-                "❌ Debes proporcionar al menos una URL (autoscout o mobile.de).", ephemeral=True
+                "❌ You must provide at least one URL (autoscout or mobile.de).", ephemeral=True
             )
             return None
 
@@ -27,48 +27,48 @@ class FiltersCog(commands.Cog):
         category = discord.utils.get(guild.categories, id=category_id)
         if not category:
             await interaction.response.send_message(
-                f"❌ Categoría ({category_id}) no encontrada.", ephemeral=True
+                f"❌ Category ({category_id}) not found.", ephemeral=True
             )
             return None
 
-        # Defer respuesta primero — las operaciones pueden tardar
+        # Defer response first — the operations that follow can take a while
         await interaction.response.defer()
 
         channel = None
         db = SessionLocal()
         try:
-            # 1. Crear filtro en DB PRIMERO (sin channel_id todavía)
+            # 1. Create the filter in the DB FIRST (without a channel_id yet)
             db_filter = create_filter(
                 db,
                 user_id=str(interaction.user.id),
-                channel_id="pending",  # temporal
+                channel_id="pending",  # temporary
                 name=name,
                 params={"url_autoscout": url_autoscout, "url_mobilede": url_mobilede}
             )
             filter_id = db_filter.id
 
-            # 2. Crear canal en Discord
+            # 2. Create the channel in Discord
             channel_name = name.lower().replace(" ", "-")
             try:
                 channel = await guild.create_text_channel(name=channel_name, category=category)
             except Exception as e:
-                # Canal falló — rollback del filtro
+                # Channel creation failed — roll back the filter
                 logger.error(f"Failed to create channel for filter {filter_id}: {e}")
                 delete_filter(db, filter_id, str(interaction.user.id))
                 await interaction.followup.send(
-                    f"❌ No se pudo crear el canal: {e}", ephemeral=True
+                    f"❌ Could not create channel: {e}", ephemeral=True
                 )
                 return None
 
-            # 3. Actualizar filtro con channel_id real
+            # 3. Update the filter with the real channel_id
             db_filter.channel_id = str(channel.id)
             db.commit()
 
             await interaction.followup.send(
-                f"✅ Filtro '{name}' creado. Canal: {channel.mention}"
+                f"✅ Filter '{name}' created. Channel: {channel.mention}"
             )
 
-            # 4. Ejecutar dispatcher instantáneamente como test
+            # 4. Run the dispatcher immediately as a smoke test
             from core.monitor import dispatcher
             from scrapers.autoscout import AutoScoutScraper
             from scrapers.mobilede import MobileDeScraper
@@ -91,14 +91,14 @@ class FiltersCog(commands.Cog):
             logger.error(f"Error creating filter '{name}': {e}", exc_info=True)
             try:
                 await interaction.followup.send(
-                    f"❌ Error al configurar filtro: {e}", ephemeral=True
+                    f"❌ Error while configuring the filter: {e}", ephemeral=True
                 )
             except Exception:
                 pass
-            # Limpieza: borrar canal si fue creado
+            # Cleanup: delete the channel if it was created
             if channel:
                 try:
-                    await channel.delete(reason="Error al crear filtro")
+                    await channel.delete(reason="Error while creating filter")
                 except Exception:
                     pass
         finally:
@@ -114,7 +114,7 @@ class FiltersCog(commands.Cog):
                 if current.lower() in f.name.lower():
                     choices.append(
                         app_commands.Choice(
-                            name=f"{f.name} (Canal: {f.channel_id})",
+                            name=f"{f.name} (Channel: {f.channel_id})",
                             value=str(f.id)
                         )
                     )
@@ -123,23 +123,23 @@ class FiltersCog(commands.Cog):
             db.close()
 
     @app_commands.command(
-        name="crear_filtro_coche",
-        description="Crea un filtro de coche y su canal respectivo"
+        name="create_car_filter",
+        description="Create a car filter and its dedicated channel"
     )
-    async def crear_filtro_coche(self, interaction: discord.Interaction, nombre: str,
-                                 url_autoscout: Optional[str] = None,
-                                 url_mobilede: Optional[str] = None):
-        await self._create_filter_channel(interaction, nombre, CATEGORY_CARS_ID,
+    async def create_car_filter(self, interaction: discord.Interaction, name: str,
+                                url_autoscout: Optional[str] = None,
+                                url_mobilede: Optional[str] = None):
+        await self._create_filter_channel(interaction, name, CATEGORY_CARS_ID,
                                           url_autoscout, url_mobilede)
 
     @app_commands.command(
-        name="crear_filtro_moto",
-        description="Crea un filtro de moto y su canal respectivo"
+        name="create_motorbike_filter",
+        description="Create a motorbike filter and its dedicated channel"
     )
-    async def crear_filtro_moto(self, interaction: discord.Interaction, nombre: str,
-                                url_autoscout: Optional[str] = None,
-                                url_mobilede: Optional[str] = None):
-        await self._create_filter_channel(interaction, nombre, CATEGORY_MOTOS_ID,
+    async def create_motorbike_filter(self, interaction: discord.Interaction, name: str,
+                                      url_autoscout: Optional[str] = None,
+                                      url_mobilede: Optional[str] = None):
+        await self._create_filter_channel(interaction, name, CATEGORY_MOTOS_ID,
                                           url_autoscout, url_mobilede)
 
     @app_commands.command(name="listfilters", description="List your active filters")
@@ -149,13 +149,13 @@ class FiltersCog(commands.Cog):
             filters = get_user_filters(db, str(interaction.user.id))
             if not filters:
                 await interaction.response.send_message(
-                    "No tienes filtros activos.", ephemeral=True
+                    "You have no active filters.", ephemeral=True
                 )
                 return
-            msg = "**Tus Filtros:**\n"
+            msg = "**Your Filters:**\n"
             for f in filters:
-                status = "🟢 Activo" if f.is_active else "🔴 Pausado"
-                msg += f"- [{f.id}] **{f.name}** en <#{f.channel_id}> ({status})\n"
+                status = "🟢 Active" if f.is_active else "🔴 Paused"
+                msg += f"- [{f.id}] **{f.name}** in <#{f.channel_id}> ({status})\n"
             await interaction.response.send_message(msg, ephemeral=True)
         finally:
             db.close()
@@ -171,11 +171,11 @@ class FiltersCog(commands.Cog):
             if channel_id:
                 channel = interaction.guild.get_channel(int(channel_id))
                 if channel:
-                    await channel.delete(reason=f"Filtro {filter_id_int} eliminado")
-                await interaction.followup.send("✅ Filtro eliminado y canal borrado.")
+                    await channel.delete(reason=f"Filter {filter_id_int} removed")
+                await interaction.followup.send("✅ Filter removed and channel deleted.")
             else:
                 await interaction.followup.send(
-                    "❌ Filtro no encontrado.", ephemeral=True
+                    "❌ Filter not found.", ephemeral=True
                 )
         except Exception as e:
             logger.error(f"Error removing filter {filter_id}: {e}", exc_info=True)
@@ -190,10 +190,10 @@ class FiltersCog(commands.Cog):
         try:
             success = pause_filter(db, int(filter_id), str(interaction.user.id))
             if success:
-                await interaction.response.send_message("⏸ Filtro pausado.")
+                await interaction.response.send_message("⏸ Filter paused.")
             else:
                 await interaction.response.send_message(
-                    "❌ Error al pausar.", ephemeral=True
+                    "❌ Failed to pause the filter.", ephemeral=True
                 )
         except Exception as e:
             logger.error(f"Error pausing filter {filter_id}: {e}", exc_info=True)
@@ -210,10 +210,10 @@ class FiltersCog(commands.Cog):
         try:
             success = resume_filter(db, int(filter_id), str(interaction.user.id))
             if success:
-                await interaction.response.send_message("▶ Filtro reanudado.")
+                await interaction.response.send_message("▶ Filter resumed.")
             else:
                 await interaction.response.send_message(
-                    "❌ Error al reanudar.", ephemeral=True
+                    "❌ Failed to resume the filter.", ephemeral=True
                 )
         except Exception as e:
             logger.error(f"Error resuming filter {filter_id}: {e}", exc_info=True)

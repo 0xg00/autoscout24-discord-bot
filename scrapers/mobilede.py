@@ -79,10 +79,10 @@ class MobileDeScraper(BaseScraper):
                         title = (raw_title.strip() if raw_title
                                  else title_elem.get_text(separator=' ', strip=True).split('\n')[0].strip())
                     else:
-                        title = "Sin Título"
+                        title = "No title"
 
                     price_elem = item.find(string=re.compile(r'€|EUR'))
-                    price = price_elem.strip() if price_elem else "No disponible"
+                    price = price_elem.strip() if price_elem else "Unavailable"
 
                     full_url = href if href.startswith("http") else "https://www.mobile.de" + href
 
@@ -90,8 +90,8 @@ class MobileDeScraper(BaseScraper):
                         "id": str(car_id),
                         "title": title,
                         "price": price,
-                        "km": "Ver en anuncio",
-                        "year": "Ver en anuncio",
+                        "km": "See listing",
+                        "year": "See listing",
                         "location": "-",
                         "url": full_url,
                         "platform": "mobilede",
